@@ -9,9 +9,10 @@ import com.noxcrew.noxesium.core.registry.CommonGameComponentTypes;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.client.renderer.debug.DebugRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,17 +31,17 @@ public class DebugRendererMixin {
                     @At(
                             value = "INVOKE",
                             target =
-                                    "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/Identifier;)Z"))
-    private boolean restrictDebugRendering(DebugScreenEntryList instance, Identifier id, Operation<Boolean> original) {
-        if (!original.call(instance, id)) return false;
+                                    "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/ResourceKey;)Z"))
+    private boolean restrictDebugRendering(DebugScreenEntryList instance, ResourceKey<DebugScreenEntry> location, Operation<Boolean> original) {
+        if (!original.call(instance, location)) return false;
         var restrictedOptions =
                 GameComponents.getInstance().noxesium$getComponent(CommonGameComponentTypes.RESTRICT_DEBUG_OPTIONS);
         if (restrictedOptions == null) return true;
 
-        if (Objects.equals(id, DebugScreenEntries.CHUNK_BORDERS)) {
+        if (Objects.equals(location, DebugScreenEntries.CHUNK_BORDERS)) {
             return !restrictedOptions.contains(DebugOption.CHUNK_BOUNDARIES.getKeyCode());
         }
-        if (Objects.equals(id, DebugScreenEntries.ENTITY_HITBOXES)) {
+        if (Objects.equals(location, DebugScreenEntries.ENTITY_HITBOXES)) {
             return !restrictedOptions.contains(DebugOption.SHOW_HITBOXES.getKeyCode());
         }
         return true;

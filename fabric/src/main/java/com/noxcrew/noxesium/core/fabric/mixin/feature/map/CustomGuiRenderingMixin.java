@@ -7,7 +7,6 @@ import com.noxcrew.noxesium.core.fabric.feature.CustomMapUiWidget;
 import com.noxcrew.noxesium.core.fabric.feature.qib.QibBehaviorModule;
 import java.util.ArrayList;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -44,7 +43,7 @@ public abstract class CustomGuiRenderingMixin {
      * Renders the text overlay with Noxesium's debugging various text overlays.
      */
     @Unique
-    private void noxesium$renderTextOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    private void noxesium$renderTextOverlay(GuiGraphicsExtractor graphics) {
         var minecraft = Minecraft.getInstance();
 
         // Check that we have something to show
@@ -94,9 +93,9 @@ public abstract class CustomGuiRenderingMixin {
     }
 
     @Inject(method = "extractDemoOverlay", at = @At("HEAD"))
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void render(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         // Render extra overlays around the demo overlay
         CustomMapUiWidget.extract(graphics);
-        noxesium$renderTextOverlay(graphics, deltaTracker);
+        noxesium$renderTextOverlay(graphics);
     }
 }

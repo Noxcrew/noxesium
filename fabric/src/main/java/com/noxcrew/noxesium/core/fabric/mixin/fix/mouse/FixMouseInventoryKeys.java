@@ -1,10 +1,10 @@
 package com.noxcrew.noxesium.core.fabric.mixin.fix.mouse;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,31 +22,37 @@ public abstract class FixMouseInventoryKeys {
     public abstract void onClose();
 
     @Shadow
-    @Nullable
-    protected Slot hoveredSlot;
+    protected abstract @Nullable SlotWidget getHoveredSlot();
 
     @Shadow
-    protected abstract void slotClicked(Slot p_97778_, int p_97779_, int p_97780_, ContainerInput p_97781_);
+    protected abstract void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput);
 
     @Inject(
             method = "mouseClicked",
             at =
-                    @At(
-                            value = "INVOKE",
-                            target =
-                                    "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;",
-                            shift = At.Shift.BEFORE),
+            @At(
+                    value = "INVOKE",
+                    target =
+                            "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot()Lnet/minecraft/client/gui/components/inventory/SlotWidget;",
+                    shift = At.Shift.BEFORE),
             cancellable = true)
     public void onClickMouse(MouseButtonEvent mouseButtonEvent, boolean bl, CallbackInfoReturnable<Boolean> cir) {
         var minecraft = Minecraft.getInstance();
         if (minecraft.options.keyInventory.matchesMouse(mouseButtonEvent)) {
             onClose();
             cir.setReturnValue(true);
-        } else if (hoveredSlot != null
-                && hoveredSlot.hasItem()
+            return;
+        }
+
+        var hoveredSlot = getHoveredSlot();
+        if (hoveredSlot != null
+                && hoveredSlot.slot().hasItem()
                 && minecraft.options.keyDrop.matchesMouse(mouseButtonEvent)) {
             slotClicked(
-                    hoveredSlot, hoveredSlot.index, mouseButtonEvent.hasControlDown() ? 1 : 0, ContainerInput.THROW);
+                    hoveredSlot,
+                    hoveredSlot.slot().index,
+                    mouseButtonEvent.hasControlDown() ? 1 : 0,
+                    ContainerInput.THROW);
             cir.setReturnValue(false);
         }
     }

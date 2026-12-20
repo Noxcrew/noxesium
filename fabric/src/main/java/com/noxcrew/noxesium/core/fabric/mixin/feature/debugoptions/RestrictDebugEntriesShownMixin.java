@@ -7,6 +7,7 @@ import com.noxcrew.noxesium.core.fabric.feature.GameComponentHelper;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -22,7 +23,7 @@ public class RestrictDebugEntriesShownMixin {
             DebugScreenEntry instance,
             boolean reducedDebugInfo,
             Operation<Boolean> original,
-            @Local(argsOnly = true, name = "key") Identifier key) {
-        return GameComponentHelper.isDebugEntryAllowed(key, original.call(instance, reducedDebugInfo));
+            @Local(argsOnly = true, name = "key") ResourceKey<DebugScreenEntry> key) {
+        return GameComponentHelper.isDebugEntryAllowed(key.identifier(), original.call(instance, reducedDebugInfo));
     }
 }
