@@ -12,19 +12,12 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(ChatComponent.class)
 public class ChatMixin {
     @WrapMethod(
-            method =
-                    "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V")
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"
+    )
     public void wrapChatRender(
-            GuiGraphicsExtractor graphics,
-            Font font,
-            int ticks,
-            int mouseX,
-            int mouseY,
-            ChatComponent.DisplayMode displayMode,
-            boolean changeCursorOnInsertions,
-            Operation<Void> original) {
+            GuiGraphicsExtractor graphics, Font font, int ticks, ChatComponent.DisplayMode displayMode, boolean changeCursorOnInsertions, Operation<Void> original) {
         ((ScalingExtension) graphics).noxesium$whileRescaled(GuiElement.CHAT, () -> {
-            original.call(graphics, font, ticks, mouseX, mouseY, displayMode, changeCursorOnInsertions);
+            original.call(graphics, font, ticks, displayMode, changeCursorOnInsertions);
         });
     }
 }

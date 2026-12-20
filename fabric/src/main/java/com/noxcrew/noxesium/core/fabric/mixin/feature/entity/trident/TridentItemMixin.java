@@ -57,28 +57,20 @@ public abstract class TridentItemMixin {
                     @At(
                             value = "INVOKE",
                             target =
-                                    "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"))
+                                    "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;)V"))
     public void playSound(
-            Level instance,
-            Entity except,
-            Entity sourceEntity,
-            SoundEvent sound,
-            SoundSource source,
-            float volume,
-            float pitch,
-            Operation<Void> original,
-            @Local(argsOnly = true, name = "entity") LivingEntity entity) {
+            Level instance, Entity except, Entity sourceEntity, SoundEvent sound, SoundSource source, Operation<Void> original, @Local(argsOnly = true, name = "entity") LivingEntity entity) {
         var player = Minecraft.getInstance().player;
         if (!GameComponents.getInstance()
                         .noxesium$hasComponent(CommonGameComponentTypes.CLIENT_AUTHORITATIVE_RIPTIDE_TRIDENTS)
                 || sourceEntity != player
                 || player == null) {
-            original.call(instance, except, sourceEntity, sound, source, volume, pitch);
+            original.call(instance, except, sourceEntity, sound, source);
             return;
         }
 
         // Play a sound locally to replace the remote sound
-        instance.playLocalSound(sourceEntity, sound, source, volume, pitch);
+        instance.playLocalSound(sourceEntity, sound, source, 1f, 1f);
 
         // Reset the coyote time as we've just activated the riptide.
         entity.noxesium$resetTridentCoyoteTime();

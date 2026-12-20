@@ -2,10 +2,14 @@ package com.noxcrew.noxesium.core.fabric.mixin.feature.item;
 
 import com.noxcrew.noxesium.core.feature.item.HoverSound;
 import com.noxcrew.noxesium.core.registry.CommonItemComponentTypes;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -15,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -26,19 +31,33 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HoverSoundMixin {
 
     @Shadow
-    @Nullable
-    protected Slot hoveredSlot;
+    @Final
+    private List<SlotGroup> slotGroups;
 
     @Unique
     private static final Random noxesium$random = new Random();
 
-    @Inject(method = "onStopHovering", at = @At("HEAD"))
-    private void noxesium$onStopHovering(Slot oldSlot, CallbackInfo ci) {
-        // Ignore if the inventory was closed!
-        if (Minecraft.getInstance().gui.screen() == null) return;
+    @Unique
+    @Nullable
+    private Slot noxesium$lastHoveredSlot;
+
+    @Inject(method = "extractSlots", at = @At("TAIL"))
+    private void noxesium$updateHoveredSlot(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Slot oldSlot = this.noxesium$lastHoveredSlot;
+        Slot newSlot = null;
+        for (SlotGroup group : this.slotGroups) {
+            for (SlotWidget slotWidget : group.children()) {
+                if (slotWidget.isHovered()) {
+                    newSlot = slotWidget.slot();
+                    break;
+                }
+            }
+        }
+        this.noxesium$lastHoveredSlot = newSlot;
+        if (oldSlot == null || oldSlot == newSlot) return;
 
         ItemStack previousStack = oldSlot.getItem();
-        ItemStack currentStack = this.hoveredSlot != null ? this.hoveredSlot.getItem() : ItemStack.EMPTY;
+        ItemStack currentStack = newSlot != null ? newSlot.getItem() : ItemStack.EMPTY;
 
         // Ignore if no change was made to the hovered item type
         if (ItemStack.matches(previousStack, currentStack)) return;
@@ -79,7 +98,7 @@ public abstract class HoverSoundMixin {
 
         Minecraft.getInstance()
                 .getSoundManager()
-                .play(SimpleSoundInstance.forUI(soundEvent.orElseThrow().value(), pitch, sound.volume()));
+                .play(SimpleSoundInstance.forUI(soundEvent.orElseThrow(), pitch, sound.volume()));
     }
 
     /**

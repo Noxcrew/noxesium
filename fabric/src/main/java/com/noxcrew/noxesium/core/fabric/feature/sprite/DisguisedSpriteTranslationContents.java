@@ -23,12 +23,12 @@ public class DisguisedSpriteTranslationContents extends TranslatableContents {
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
+    public <T> Optional<T> visitUnbounded(FormattedText.ContentConsumer<T> contentConsumer) {
         return contentConsumer.accept(sprite.defaultFallback());
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
+    public <T> Optional<T> visitUnbounded(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         return styledContentConsumer.accept(style.withFont(sprite.fontDescription()), PLACEHOLDER);
     }
 
