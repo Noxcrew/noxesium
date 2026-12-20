@@ -10,7 +10,6 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -22,12 +21,12 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.font.PlainTextRenderable;
 import net.minecraft.client.gui.font.SingleSpriteSource;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
@@ -255,8 +254,8 @@ public class SkullSprite implements ObjectInfo {
         }
 
         @Override
-        public RenderPipeline guiPipeline() {
-            if (sprite.skin == null) return RenderPipelines.GUI_TEXT;
+        public GuiPipeline guiPipeline() {
+            if (sprite.skin == null) return GuiPipeline.TEXT;
             return sprite.skin.get().glyphRenderTypes().guiPipeline();
         }
 

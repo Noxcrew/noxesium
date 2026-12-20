@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
@@ -43,8 +43,8 @@ public class NoxesiumSettingsScreen extends Screen {
     @Override
     protected void init() {
         this.tabNavigationBar = MenuTabBar.builder(this.tabManager, this.width)
-                .addTab(new GuiTab())
-                .addTab(new DeveloperTab())
+                .addTab(Component.translatable("noxesium.options.header.gui_options"), new GuiTab())
+                .addTab(Component.translatable("noxesium.options.header.developer_options"), new DeveloperTab())
                 .build();
         this.addRenderableWidget(this.tabNavigationBar);
 
@@ -74,10 +74,10 @@ public class NoxesiumSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 Screen.FOOTER_SEPARATOR,
                 0,
                 this.height - this.layout.getFooterHeight() - 2,
@@ -92,7 +92,7 @@ public class NoxesiumSettingsScreen extends Screen {
     @Override
     protected void extractMenuBackground(GuiGraphicsExtractor graphics) {
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TAB_HEADER_BACKGROUND,
                 0,
                 0,
@@ -129,8 +129,6 @@ public class NoxesiumSettingsScreen extends Screen {
 
     class GuiTab extends GridLayoutTab {
         GuiTab() {
-            super(Component.translatable("noxesium.options.header.gui_options"));
-
             var rowHelper = layout.columnSpacing(3).rowSpacing(3).createRowHelper(2);
 
             var positionWidgets = new HashSet<OptionInstance.OptionInstanceSliderButton<?>>();
@@ -164,8 +162,6 @@ public class NoxesiumSettingsScreen extends Screen {
 
     class DeveloperTab extends GridLayoutTab {
         DeveloperTab() {
-            super(Component.translatable("noxesium.options.header.developer_options"));
-
             var rowHelper = layout.columnSpacing(3).rowSpacing(3).createRowHelper(2);
             rowHelper.addChild(createWidget(NoxesiumOptions.GAME_TIME_OVERLAY));
             rowHelper.addChild(createWidget(NoxesiumOptions.DUMP_INCOMING_PACKETS));

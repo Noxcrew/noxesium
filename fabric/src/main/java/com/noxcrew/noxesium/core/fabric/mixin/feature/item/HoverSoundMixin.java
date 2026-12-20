@@ -79,7 +79,7 @@ public abstract class HoverSoundMixin {
 
         Minecraft.getInstance()
                 .getSoundManager()
-                .play(SimpleSoundInstance.forUI(soundEvent.orElseThrow().value(), pitch, sound.volume()));
+                .play(SimpleSoundInstance.forUI(soundEvent.orElseThrow(), pitch, sound.volume()));
     }
 
     /**
